@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science 7 Quiz – Calinan National High School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ec;--grid:#d9e2d6;--ink:#14213d;--mute:#56627a;--card:#fff;--line:#c9d3c5;--pencil:#f5b700;--ok:#1b7f5c;--okbg:#dff3ea;--bad:#b83232;--badbg:#fbe4e4}
+@media(prefers-color-scheme:dark){:root{--bg:#121a17;--grid:#1c2823;--ink:#eaf1ec;--mute:#9db0a5;--card:#1a2420;--line:#33463d;--pencil:#f5c533;--ok:#5fd3a2;--okbg:#17382b;--bad:#ff8c8c;--badbg:#3d1f1f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:.3em 0 .2em;font-weight:800;letter-spacing:-.02em}
+h1 mark{background:var(--pencil);color:#14213d;padding:0 .15em;border-radius:3px}
+h2{font-size:1.3rem;margin:0 0 .6em}
+.school{color:var(--mute);font-size:.9rem;margin:0}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:20px;margin-top:18px;box-shadow:5px 5px 0 var(--ink)}
+label{display:block;font-weight:500;margin:12px 0 4px;font-size:.92rem}
+input,select{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+button{font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--ink);border-radius:8px;padding:11px 20px;background:var(--pencil);color:#14213d;margin-top:16px}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.q{font-size:1.08rem;font-weight:500;margin:14px 0}
+.opt{display:flex;gap:12px;width:100%;text-align:left;font-weight:400;margin:8px 0 0;padding:12px;background:var(--card);border-color:var(--line);color:var(--ink)}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:.8rem}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+.opt.no{background:var(--badbg);border-color:var(--bad);color:var(--ink)}
+.opt:disabled{opacity:1}
+.fb{margin-top:12px;font-weight:700}
+.big{font-size:4rem;font-weight:800;line-height:1;margin:.1em 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;color:var(--mute);font-weight:500}
+td.n{width:2.2em;font-weight:800}
+tr.me td{background:var(--okbg)}
+.wrap{overflow-x:auto}
+.note{font-size:.85rem;color:var(--mute)}
+.warn{background:var(--badbg);border:2px solid var(--bad);padding:10px;border-radius:8px;font-size:.85rem;margin-top:12px}
+.rev{border-top:1px solid var(--line);padding:10px 0;font-size:.92rem}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="school">Calinan National High School</p>
+<h1>Science 7 <mark>Second Term</mark> Quiz</h1>
+
+<section id="start" class="card">
+ <h2>Ready to play?</h2>
+ <p class="note">51 questions: cells, ecosystems, forces and motion. Your score and time go on the class leaderboard.</p>
+ <label for="name">Your name</label><input id="name" maxlength="30" autocomplete="name">
+ <label for="section">Section</label><input id="section" maxlength="20" placeholder="e.g. 7-Newton">
+ <label for="topic">Topic</label><select id="topic"></select>
+ <div class="row"><button id="go">Start quiz</button><button id="lbBtn" class="ghost">View leaderboard</button></div>
+ <p id="cfgWarn" class="warn" hidden>Leaderboard is in offline mode: scores are saved on this device only. Teacher: connect the Google Sheet (see README.md).</p>
+</section>
+
+<section id="quiz" class="card" hidden>
+ <div class="meta"><span id="qn"></span><span id="tm"></span></div>
+ <div class="bar"><i id="pg"></i></div>
+ <p class="q" id="qt"></p>
+ <div id="opts"></div>
+ <p class="fb" id="fb" role="status"></p>
+ <button id="next" hidden>Next question</button>
+</section>
+
+<section id="result" class="card" hidden>
+ <h2 id="rtitle"></h2>
+ <p class="big" id="rscore"></p>
+ <p id="rmeta" class="note"></p>
+ <p id="rsave" class="note" role="status"></p>
+ <div class="row"><button id="again">Play again</button><button id="rlb" class="ghost">View leaderboard</button></div>
+ <h2 style="margin-top:28px">Questions to review</h2>
+ <div id="review"></div>
+</section>
+
+<section id="board" class="card" hidden>
+ <h2>Leaderboard</h2>
+ <label for="fsec">Filter by section</label><select id="fsec"></select>
+ <div class="wrap"><table><thead><tr><th>#</th><th>Name</th><th>Section</th><th>Score</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p id="lbMsg" class="note"></p>
+ <button id="back" class="ghost">Back</button>
+</section>
+</main>
+
+<script src="questions.js"></script>
+<script>
+// ---- SETTINGS ----
+// Paste your Google Apps Script Web App URL here (ends with /exec). See README.md.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwlPbhQN1d_099Et48hgQahHxaDM_jrUjewY9qGwPXo8xUjQ4epllzEZxktW7LCe-3EVA/exec";
+// -------------------
+const $ = id => document.getElementById(id);
+const show = id => ["start","quiz","result","board"].forEach(s => $(s).hidden = s !== id);
+const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+const LKEY = "sci7-leaderboard";
+let items, idx, score, missed, t0, timer, secs, mine;
+
+$("topic").innerHTML = '<option value="all">All topics (51 questions)</option>' + TOPICS.map((t,i)=>`<option value="${i}">${t[2]} (${t[1]-t[0]+1})</option>`).join("");
+$("name").value = localStorage.getItem("sci7-name") || "";
+$("section").value = localStorage.getItem("sci7-section") || "";
+$("cfgWarn").hidden = !!SHEET_URL;
+
+$("go").onclick = () => {
+  const name = $("name").value.trim(), section = $("section").value.trim();
+  if (!name || !section) { alert("Please enter your name and section."); return; }
+  localStorage.setItem("sci7-name", name); localStorage.setItem("sci7-section", section);
+  const tp = $("topic").value;
+  let pool = QUESTIONS.map((q,i)=>({q:q[0],c:q[1].map((t,k)=>({t,ok:k===q[2]})),n:i+1}));
+  if (tp !== "all") { const [a,b] = TOPICS[+tp]; pool = pool.filter(x => x.n>=a && x.n<=b); }
+  items = shuffle(pool).map(x => ({...x, c:shuffle(x.c)}));
+  idx = 0; score = 0; missed = []; secs = 0; t0 = Date.now();
+  clearInterval(timer);
+  timer = setInterval(() => { secs = Math.round((Date.now()-t0)/1000); $("tm").textContent = fmt(secs); }, 500);
+  show("quiz"); ask();
+};
+
+function ask() {
+  const it = items[idx];
+  $("qn").textContent = `Question ${idx+1} of ${items.length}`;
+  $("pg").style.width = (idx/items.length*100) + "%";
+  $("qt").textContent = it.q; $("fb").textContent = ""; $("next").hidden = true;
+  $("opts").innerHTML = "";
+  it.c.forEach((c,k) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.innerHTML = "<b></b><span></span>";
+    b.firstChild.textContent = "ABCD"[k]; b.lastChild.textContent = c.t;
+    b.onclick = () => pick(k);
+    $("opts").appendChild(b);
+  });
+}
+
+function pick(k) {
+  const it = items[idx], bs = [...$("opts").children];
+  bs.forEach((b,i) => { b.disabled = true; if (it.c[i].ok) b.classList.add("ok"); });
+  if (it.c[k].ok) { score++; $("fb").textContent = "Correct!"; $("fb").style.color = "var(--ok)"; }
+  else { bs[k].classList.add("no"); missed.push(it); $("fb").textContent = "Not quite. The right answer is highlighted."; $("fb").style.color = "var(--bad)"; }
+  $("next").textContent = idx === items.length-1 ? "See my score" : "Next question";
+  $("next").hidden = false; $("next").focus();
+}
+$("next").onclick = () => { if (++idx < items.length) ask(); else finish(); };
+
+async function finish() {
+  clearInterval(timer); secs = Math.round((Date.now()-t0)/1000);
+  const total = items.length, pct = Math.round(score/total*100);
+  $("rtitle").textContent = pct>=90 ? "Excellent work!" : pct>=75 ? "Great job!" : pct>=50 ? "Good effort. Keep practicing!" : "Review and try again!";
+  $("rscore").textContent = `${score}/${total}`;
+  $("rmeta").textContent = `${pct}% correct in ${fmt(secs)}`;
+  $("review").innerHTML = "";
+  if (!missed.length) $("review").textContent = "You answered everything correctly.";
+  missed.forEach(m => { const d = document.createElement("div"); d.className = "rev";
+    d.innerHTML = "<div></div><div class='note'></div>";
+    d.firstChild.textContent = m.q; d.lastChild.textContent = "Answer: " + m.c.find(c=>c.ok).t; $("review").appendChild(d); });
+  show("result");
+  mine = { name:$("name").value.trim(), section:$("section").value.trim(), score, total, time:secs, topic:$("topic").value, ts:Date.now() };
+  $("rsave").textContent = "Saving your score...";
+  try { await save(mine); $("rsave").textContent = "Score saved to the leaderboard."; }
+  catch { $("rsave").textContent = "Could not save to the online leaderboard. Check your connection."; }
+}
+
+async function save(e) {
+  if (!SHEET_URL) { const l = JSON.parse(localStorage.getItem(LKEY)||"[]"); l.push(e); localStorage.setItem(LKEY, JSON.stringify(l)); return; }
+  const r = await fetch(SHEET_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(e) });
+  if (!r.ok || !(await r.json()).ok) throw 0;
+}
+async function load() {
+  if (!SHEET_URL) return JSON.parse(localStorage.getItem(LKEY)||"[]");
+  const r = await fetch(SHEET_URL); if (!r.ok) throw 0;
+  const d = await r.json(); if (!Array.isArray(d)) throw 0; return d;
+}
+
+async function board() {
+  show("board"); $("lbMsg").textContent = "Loading...";
+  try { window._rows = await load(); $("lbMsg").textContent = ""; } catch { window._rows = []; $("lbMsg").textContent = "Could not load the leaderboard."; }
+  const secs = [...new Set(_rows.map(r=>r.section))].sort(), cur = $("fsec").value;
+  $("fsec").innerHTML = '<option value="">All sections</option>' + secs.map(s=>`<option></option>`).join("");
+  [...$("fsec").options].slice(1).forEach((o,i)=>{o.value=o.textContent=secs[i]}); $("fsec").value = secs.includes(cur)?cur:"";
+  render();
+}
+function render() {
+  const f = $("fsec").value, best = {};
+  // Best attempt per student: highest percentage (full quizzes only count over topic runs), then fastest
+  _rows.filter(r => r.total === QUESTIONS.length && (!f || r.section === f)).forEach(r => {
+    const k = (r.name+"|"+r.section).toLowerCase(), b = best[k];
+    if (!b || r.score > b.score || (r.score === b.score && r.time < b.time)) best[k] = r;
+  });
+  const list = Object.values(best).sort((a,b) => b.score-a.score || a.time-b.time).slice(0,50);
+  $("rows").innerHTML = "";
+  if (!list.length) { $("rows").innerHTML = "<tr><td colspan='5' class='note'>No full-quiz scores yet. Be the first!</td></tr>"; return; }
+  list.forEach((r,i) => {
+    const tr = document.createElement("tr");
+    if (mine && r.ts === mine.ts) tr.className = "me";
+    [i+1, r.name, r.section, `${r.score}/${r.total}`, fmt(r.time)].forEach((v,c) => { const td = document.createElement("td"); if(c===0)td.className="n"; td.textContent = v; tr.appendChild(td); });
+    $("rows").appendChild(tr);
+  });
+}
+$("fsec").onchange = render;
+$("lbBtn").onclick = $("rlb").onclick = board;
+$("back").onclick = () => show("start");
+$("again").onclick = () => show("start");
+</script>
+</body>
+</html>
