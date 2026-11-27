@@ -96,7 +96,7 @@ tr.me td{background:var(--okbg)}
 <script>
 // ---- SETTINGS ----
 // Paste your Google Apps Script Web App URL here (ends with /exec). See README.md.
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbwlPbhQN1d_099Et48hgQahHxaDM_jrUjewY9qGwPXo8xUjQ4epllzEZxktW7LCe-3EVA/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbyMPbgVNcXhm8a-E9ro-4e5C3wAFoRU4cGB3eT0KxIgzXw7lIbm39jJiA1U2YrtRe1yJg/exec";
 // -------------------
 const $ = id => document.getElementById(id);
 const show = id => ["start","quiz","result","board"].forEach(s => $(s).hidden = s !== id);
@@ -164,13 +164,15 @@ async function finish() {
   mine = { name:$("name").value.trim(), section:$("section").value.trim(), score, total, time:secs, topic:$("topic").value, ts:Date.now() };
   $("rsave").textContent = "Saving your score...";
   try { await save(mine); $("rsave").textContent = "Score saved to the leaderboard."; }
-  catch { $("rsave").textContent = "Could not save to the online leaderboard. Check your connection."; }
+  catch (err) { $("rsave").textContent = "Could not save: " + (err && err.message ? err.message : "check your connection and the web app deployment."); }
 }
 
 async function save(e) {
   if (!SHEET_URL) { const l = JSON.parse(localStorage.getItem(LKEY)||"[]"); l.push(e); localStorage.setItem(LKEY, JSON.stringify(l)); return; }
   const r = await fetch(SHEET_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(e) });
-  if (!r.ok || !(await r.json()).ok) throw 0;
+  if (!r.ok) throw new Error("Server returned " + r.status);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Sheet rejected the score");
 }
 async function load() {
   if (!SHEET_URL) return JSON.parse(localStorage.getItem(LKEY)||"[]");
